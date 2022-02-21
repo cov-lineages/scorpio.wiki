@@ -34,3 +34,14 @@ Insertion (currently parsed but not typed):
 * snp:`nucleotide_coordinate`+`inserted_sequence` 
 * `gene`:`amino_acid_coordinate_relative_to_gene`+`inserted_sequence` 
 * aa:`gene`:`amino_acid_coordinate_relative_to_gene`+`inserted_sequence`
+
+## Examples
+```
+"nuc:C3037T"
+"snp:A27259C"
+"orf1ab:P4715L"
+"n:RG203KR"
+"del:28362:9"
+"orf1ab:SGF3675-"
+```
+        
