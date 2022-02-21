@@ -15,6 +15,7 @@ It takes as input a ref-coordinate based multiple sequence alignment FASTA. For 
 minimap2 -t <threads> -a --secondary=no -x asm20 --score-N=0 <reference_fasta> <sequence_fasta> \
  | gofasta sam toMultiAlign -t <threads> --reference <reference_fasta> --pad -o alignment.fasta
 ```
+Or potentially using MAFFT with the --keeplength option ("Keep alignment length" in the web app).
 
 ## Classify
 Classify counts up the number of reference, alternative, ambiguous and other alleles at each of the defining sites of each constellation, and summarizes whether each sequence can be classified as belonging to each constellation based on sets of rules. 
@@ -23,3 +24,9 @@ If it meets the criteria set in the rules for several constellations, a winning 
 
 ## Haplotype
 Create barcode strings for each sample for each constellation - these strings are ordered by position in the definition files and can help to resolve why a sample is failing to be classified as a given constellation: amplicon dropout, potential recombination or contamination.
+
+## List
+Prints to stdout a single column list of the `mrca_lineage` and `output_name` for each constellation. This can then be parsed for downstream analysis e.g. this is used by Pangolin to get a list of the lineages we have constellations for in order to remove false positive lineage assignments.
+
+## Define
+Identify the common mutations within a group of sequences (assumes that the mutations for each sample have already been found and are provided as a pipe-separated list in a column called `nucleotide_mutations`). This is the format mutations are provided as output by the COG-UK datapipe variant calling module (https://github.com/COG-UK/datapipe/blob/main/modules/align_and_variant_call.nf). If required, can specify an outgroup, and mutations which are common to this outgroup are placed in a separate ancestral site list which is used by `classify` but not `haplotype` in order to retain sensitivity whilst removing noise from haplotype barcodes. 
