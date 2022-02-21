@@ -7,6 +7,8 @@ They usually define:
 
 ### Definitions
 
+#### Required fields
+
 At a minimum, constellation JSON files must contain the following:
 
 - `label` : a unique string to represent the constellation
