@@ -20,13 +20,15 @@ Or potentially using MAFFT with the --keeplength option ("Keep alignment length"
 ## Classify
 Classify counts up the number of reference, alternative, ambiguous and other alleles at each of the defining sites of each constellation, and summarizes whether each sequence can be classified as belonging to each constellation based on sets of rules. 
 
-If it meets the criteria set in the rules for several constellations, a winning constellations is chosen by default as the constellation with the most rules met and with the best support (#alt/#sites). Individual counts and True/False classifications for each constellation can be output in individual CSV files.
+If it meets the criteria set in the rules for several constellations, a winning constellation is chosen by default as the constellation with the most rules met and with the best support (#alt/#sites). The default output is a single summary file, with optional additional columns. Individual counts and True/False classifications for each constellation can be output in individual CSV files.
 
 ## Haplotype
 Create barcode strings for each sample for each constellation - these strings are ordered by position in the definition files and can help to resolve why a sample is failing to be classified as a given constellation: amplicon dropout, potential recombination or contamination.
 
+Options include combining constellations and creating a single barcode/set of haplotypes for the ordered list of defining sites of all constellations, splitting barcodes into a column per site, and outputting a file per constellation containing counts of ref, alt, ambig and other alleles.
+
 ## List
-Prints to stdout a single column list of the `mrca_lineage` and `output_name` for each constellation. This can then be parsed for downstream analysis e.g. this is used by Pangolin to get a list of the lineages we have constellations for in order to remove false positive lineage assignments.
+Prints to stdout a single column list of the `mrca_lineage` and `output_name` for each constellation. This can then be parsed for downstream analysis e.g. this is used by Pangolin to get a list of the lineages we have constellations for in order to remove false positive lineage assignments. The `output_name` corresponds to the `label` in the constellation JSON unless another field is specified with `--label`.
 
 ## Define
 Identify the common mutations within a group of sequences (assumes that the mutations for each sample have already been found and are provided as a pipe-separated list in a column called `nucleotide_mutations`). This is the format mutations are provided as output by the COG-UK datapipe variant calling module (https://github.com/COG-UK/datapipe/blob/main/modules/align_and_variant_call.nf). If required, can specify an outgroup, and mutations which are common to this outgroup are placed in a separate ancestral site list which is used by `classify` but not `haplotype` in order to retain sensitivity whilst removing noise from haplotype barcodes. 
