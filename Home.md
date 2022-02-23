@@ -22,10 +22,23 @@ Classify counts up the number of reference, alternative, ambiguous and other all
 
 If it meets the criteria set in the rules for several constellations, a winning constellation is chosen by default as the constellation with the most rules met and with the best support (#alt/#sites). The default output is a single summary file, with optional additional columns. Individual counts and True/False classifications for each constellation can be output in individual CSV files.
 
+### Example commands:
+1. Create individual count files for each of the Omicron and Delta constellations. Note that the `-n` flag specifies a list of names in the format specified by the `label` in the constellation JSON files.
+```
+scorpio classify -i alignment.fa --prefix scorpio_classify --output-counts -n "Delta (B.1.617.2-like)" "Omicron (B.1.1.529-like)" "Omicron (BA.1-like)" "Omicron (BA.2-like)" "Omicron (BA.3-like)" "Omicron (Unassigned)"
+```
+
+
 ## Haplotype
 Create barcode strings for each sample for each constellation - these strings are ordered by position in the definition files and can help to resolve why a sample is failing to be classified as a given constellation: amplicon dropout, potential recombination or contamination.
 
 Options include combining constellations and creating a single barcode/set of haplotypes for the ordered list of defining sites of all constellations, splitting barcodes into a column per site, and outputting a file per constellation containing counts of ref, alt, ambig and other alleles.
+
+### Example commands
+1. Create a single summary file with a haplotype barcodes for each of the Omicron and Delta constellations for each sample. Note that the `-n` flag specifies a list of names in the format specified by the `label` in the constellation JSON files.
+```
+scorpio haplotype -i alignment.fa --prefix scorpio_haplotypes -n "Delta (B.1.617.2-like)" "Omicron (B.1.1.529-like)" "Omicron (BA.1-like)" "Omicron (BA.2-like)" "Omicron (BA.3-like)"
+```
 
 ## List
 Prints to stdout a single column list of the `mrca_lineage` and `output_name` for each constellation. This can then be parsed for downstream analysis e.g. this is used by Pangolin to get a list of the lineages we have constellations for in order to remove false positive lineage assignments. The `output_name` corresponds to the `label` in the constellation JSON unless another field is specified with `--label`.
