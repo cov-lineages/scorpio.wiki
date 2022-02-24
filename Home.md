@@ -27,7 +27,14 @@ If it meets the criteria set in the rules for several constellations, a winning 
 ```
 scorpio classify -i alignment.fa --prefix scorpio_classify --output-counts -n "Delta (B.1.617.2-like)" "Omicron (B.1.1.529-like)" "Omicron (BA.1-like)" "Omicron (BA.2-like)" "Omicron (BA.3-like)" "Omicron (Unassigned)"
 ```
-
+2. Create a single file with the winning classification for each sample, but include count information for the winner using `--long`.
+```
+scorpio classify -i alignment.fa --prefix scorpio_classify --long
+```
+3. View the output as constellations are loaded but stop before classifying samples.
+```
+scorpio classify -i alignment.fa --prefix scorpio_classify --long
+```
 
 ## Haplotype
 Create barcode strings for each sample for each constellation - these strings are ordered by position in the definition files and can help to resolve why a sample is failing to be classified as a given constellation: amplicon dropout, potential recombination or contamination.
@@ -37,7 +44,15 @@ Options include combining constellations and creating a single barcode/set of ha
 ### Example commands
 1. Create a single summary file with a haplotype barcodes for each of the Omicron and Delta constellations for each sample. Note that the `-n` flag specifies a list of names in the format specified by the `label` in the constellation JSON files.
 ```
-scorpio haplotype -i alignment.fa --prefix scorpio_haplotypes -n "Delta (B.1.617.2-like)" "Omicron (B.1.1.529-like)" "Omicron (BA.1-like)" "Omicron (BA.2-like)" "Omicron (BA.3-like)"
+scorpio haplotype -i alignment.fa --prefix scorpio_haplotype -n "Delta (B.1.617.2-like)" "Omicron (B.1.1.529-like)" "Omicron (BA.1-like)" "Omicron (BA.2-like)" "Omicron (BA.3-like)"
+```
+2. Create a file per constellation with a column containing the genotype call for each defining mutation site, and a summary of the counts of ref, alt, ambig and other alleles.
+```
+scorpio haplotype -i alignment.fa --prefix scorpio_haplotype --append-genotypes --output-counts
+```
+3. Create a single file with a barcode representing the union of Delta and the Omicron parent lineage (B.1.1.529)
+```
+scorpio haplotype -i alignment.fa --prefix scorpio_haplotype --combination -n "Omicron (Unassigned)" "Delta (B.1.617.2-like)"
 ```
 
 ## List
