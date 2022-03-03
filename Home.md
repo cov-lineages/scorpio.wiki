@@ -60,3 +60,23 @@ Prints to stdout a single column list of the `mrca_lineage` and `output_name` fo
 
 ## Define
 Identify the common mutations within a group of sequences (assumes that the mutations for each sample have already been found and are provided as a pipe-separated list in a column called `nucleotide_mutations`). This is the format mutations are provided as output by the COG-UK datapipe variant calling module (https://github.com/COG-UK/datapipe/blob/main/modules/align_and_variant_call.nf). If required, can specify an outgroup, and mutations which are common to this outgroup are placed in a separate ancestral site list which is used by `classify` but not `haplotype` in order to retain sensitivity whilst removing noise from haplotype barcodes. 
+
+### Example steps to create constellation file(s) from a GISAID download
+1. Download sequences of interest and their metadata from GISAID (looks like the option to just download a FASTA has disappeared, so this example used the "Input for the Augur pipeline" download.
+2. Manually check for problems including:
+   - In the FASTA, remove spaces and weird symbols from header names
+   - We need a basic CSV for datapipe including a sequence_name column with names which correspond to the FASTA.
+     If there were no problems with the above FASTA, can just rename the `strain` column as `sequence_name` and save as a CSV.
+     If there were problems, probably easier to run e.g.
+     `cat sequences.fasta | grep ">" | cut -f1 > sequences.csv`, manually add a lineage column and strip ">" using find and replace and add a header row.
+3. Create the nucleotide_mutations column by running datapipe command:
+```
+NXF_VER=20.10.0 nextflow run modules/align_and_variant_call.nf --uk_fasta sequences.fasta --uk_metadata sequences.csv
+```
+and find the output from `align_and_variant_call:add_nucleotide_mutations_to_metadata` ending `.with_nuc_mutations.csv`.
+
+4. Make sure lineage column is as you wish - it could include existing pangolin lineage assignments (point to pangolin_lineage from auspice/augur) or could be all set to some new "name" as you curated the metadata CSV.
+5. Input this metadata CSV to scorpio
+```
+scorpio define -i sequences.with_nuc_mutations.csv --group-column pangolin-lineage
+```
