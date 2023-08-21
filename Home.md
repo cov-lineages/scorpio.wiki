@@ -59,24 +59,36 @@ scorpio haplotype -i alignment.fa --prefix scorpio_haplotype --combination -n "O
 Prints to stdout a single column list of the `mrca_lineage` and `output_name` for each constellation. This can then be parsed for downstream analysis e.g. this is used by Pangolin to get a list of the lineages we have constellations for in order to remove false positive lineage assignments. The `output_name` corresponds to the `label` in the constellation JSON unless another field is specified with `--label`.
 
 ## Define
-Identify the common mutations within a group of sequences (assumes that the mutations for each sample have already been found and are provided as a pipe-separated list in a column called `nucleotide_mutations`). This is the format mutations are provided as output by the COG-UK datapipe variant calling module (https://github.com/COG-UK/datapipe/blob/main/modules/align_and_variant_call.nf). If required, can specify an outgroup, and mutations which are common to this outgroup are placed in a separate ancestral site list which is used by `classify` but not `haplotype` in order to retain sensitivity whilst removing noise from haplotype barcodes. 
+Identify the common mutations within a group of sequences. This command assumes that the mutations for each sample have already been found and are provided as a pipe-separated list in a column called `nucleotide_mutations`. If required, the user can specify an outgroup, and mutations which are common to this outgroup are placed in a separate ancestral site list which is used by `classify` but not `haplotype` in order to retain sensitivity whilst removing noise from haplotype barcodes. 
 
-### Example steps to create constellation file(s) from a GISAID download
-1. Download sequences of interest and their metadata from GISAID (looks like the option to just download a FASTA has disappeared, so this example used the "Input for the Augur pipeline" download.
-2. Manually check for problems including:
-   - In the FASTA, remove spaces and weird symbols from header names
-   - We need a basic CSV for datapipe including a sequence_name column with names which correspond to the FASTA.
-     If there were no problems with the above FASTA, can just rename the `strain` column as `sequence_name` and save as a CSV.
-     If there were problems, probably easier to run e.g.
-     `cat sequences.fasta | grep ">" | cut -f1 > sequences.csv`, manually add a lineage column and strip ">" using find and replace and add a header row.
-3. Create the nucleotide_mutations column by running datapipe command:
+The following two examples show different ways to create a constellation definition file from a GISAID download named `sequences.fasta`. Please first check that your FASTA has no spaces or weird symbols in header names ([A-Za-z0-9_-|] are fine).
+
+### Example generating the variants column using gofasta
+If it is not already installed, please install gofasta using `conda install bioconda::gofasta`.
+You will also require local reference files e.g. MN908947.fa and MN908947.gff are the reference genome files for SARS-CoV-2 (here is its [Genbank accession](https://www.ncbi.nlm.nih.gov/nuccore/MN908947.3) and note that the downloads have an extra newline at the end which has to be deleted)
+```
+minimap2 -a -x asm20 --sam-hit-only --secondary=no --score-N=0 MN908947.fa sequences.fasta -o aligned.sam
+gofasta sam variants -a MN908947.gff -r MN908947.fa -s aligned.sam -o variants.csv
+```
+
+### Example generating the variants column using datapipe
+Download the [COG-UK datapipe](https://github.com/COG-UK/datapipe) and install its dependancies using `conda install -f environment.yml && conda activate datapipe`. We will be using nextflow to run the variant calling module (https://github.com/COG-UK/datapipe/blob/main/modules/align_and_variant_call.nf). 
+1. We need a basic CSV for datapipe including a sequence_name column with names which correspond to the FASTA.
+     Run e.g.
+     `cat sequences.fasta | grep ">" | cut -f1 > sequences.csv`, manually add a lineage column and strip ">" using find and replace to add a header row.
+2. Create the nucleotide_mutations column using the following datapipe command:
 ```
 NXF_VER=20.10.0 nextflow run modules/align_and_variant_call.nf --uk_fasta sequences.fasta --uk_metadata sequences.csv
 ```
 and find the output from `align_and_variant_call:add_nucleotide_mutations_to_metadata` ending `.with_nuc_mutations.csv`.
 
-4. Make sure lineage column is as you wish - it could include existing pangolin lineage assignments (point to pangolin_lineage from auspice/augur) or could be all set to some new "name" as you curated the metadata CSV.
-5. Input this metadata CSV to scorpio
+### Example define commands
+1. Generate a `new_constellation.json` file based on the mutations in `variants.csv` excluding those already defined in parent constellation `BA.2` (already installed in constellations) OR in local constellation file `cBA.2.json`.
 ```
-scorpio define -i sequences.with_nuc_mutations.csv --group-column pangolin-lineage
+scorpio define -i variants.csv --outgroup-json BA.2
+scorpio define -i variants.csv --outgroup-json cBA.2.json
+```
+2. Generate constellation files for all groups defined by a `lineage` column in `variants.csv`. e.g. the output of datapipe.
+```
+scorpio define -i variants.csv
 ```
